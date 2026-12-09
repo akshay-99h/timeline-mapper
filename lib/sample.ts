@@ -16,7 +16,7 @@ interface Stop {
 
 const HOME = { lat: 28.607, lng: 77.437 }; // Greater Noida West
 
-// One fictional traveler's 2025, out of Greater Noida West.
+// A fictional itinerary out of Greater Noida West.
 const STOPS: Stop[] = [
   { ...HOME, days: 26, wander: 14 },                     // home (NCR wandering)
   { lat: 26.9124, lng: 75.7873, days: 3, wander: 5 },    // Jaipur
@@ -52,11 +52,12 @@ function mulberry32(seed: number) {
 }
 
 export const SAMPLE_NAME = "A year from Greater Noida";
+const SAMPLE_YEAR = 2026;
 
 export function generateSampleJourney(): ParseResult {
   const rnd = mulberry32(20250101);
   const points: TimelinePoint[] = [];
-  let t = Date.UTC(2025, 0, 4, 9, 0, 0);
+  let t = Date.UTC(SAMPLE_YEAR, 0, 4, 9, 0, 0);
   const DAY = 86_400_000;
 
   const pushPoint = (lat: number, lng: number, kind: TimelinePoint["kind"]) => {
