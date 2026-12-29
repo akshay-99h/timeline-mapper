@@ -2,7 +2,7 @@
 
 **Your year, drawn in light.** Roamline turns a Google Maps Timeline export into a
 cinematic, shareable travel video (MP4), rendered entirely in your browser.
-No backend, no uploads: your location history never leaves your device.
+Your location files are processed on your device. Basemap providers receive tile requests for areas shown in the app.
 
 ![status](https://img.shields.io/badge/frontend-100%25%20client--side-ff4269)
 

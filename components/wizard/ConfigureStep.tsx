@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { maplibregl } from "@/lib/maplibre";
 import { Trash, PencilSimpleLine } from "@phosphor-icons/react";
-import { MAP_STYLE_DARK, MAP_THEMES, TRAIL_PALETTES } from "@/lib/mapstyle";
+import { MAP_STYLE_DARK, MAP_THEMES, OFFLINE_MAP_THEME, TRAIL_PALETTES } from "@/lib/mapstyle";
 
 /** approximate look of each basemap for the picker swatches */
 const THEME_SWATCH: Record<string, string> = {
@@ -17,6 +17,7 @@ const THEME_SWATCH: Record<string, string> = {
   terrain: "linear-gradient(135deg, #e8f0e0 30%, #c5b98a 60%, #8aa5c9)",
 };
 import { filterForJourney } from "@/lib/journey";
+import { SAMPLE_FILE_NAME } from "@/lib/sample";
 import { useApp } from "@/lib/store";
 import { VIDEO_FORMATS, type PrivacyZone } from "@/lib/types";
 
@@ -28,6 +29,7 @@ type RangeMode = "year" | "months" | "custom";
 export function ConfigureStep() {
   const app = useApp();
   const { t, data } = app;
+  const isSample = app.fileName === SAMPLE_FILE_NAME;
   const summary = data?.summary;
 
   const years = useMemo(() => {
@@ -291,7 +293,7 @@ export function ConfigureStep() {
         <section className="panel p-6">
           <SectionTitle>{t("look")}</SectionTitle>
           <p className="mt-3 text-[12px] font-medium text-dim">{t("mapStyle")}</p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
+          {isSample ? <p className="mt-2 text-sm text-ink">{t("sampleOfflineNote")}</p> : <div className="mt-2 grid grid-cols-3 gap-2">
             {MAP_THEMES.map((theme) => (
               <button
                 key={theme.id}
@@ -312,7 +314,7 @@ export function ConfigureStep() {
                 </span>
               </button>
             ))}
-          </div>
+          </div>}
           <label className="mt-4 flex cursor-pointer items-center justify-between gap-3">
             <span>
               <span className="block text-[12px] font-medium text-dim">{t("stopDates")}</span>
@@ -470,7 +472,8 @@ function DateInput({
 
 /** Mini map for drawing rectangular privacy zones with shift-drag. */
 function ZoneMap() {
-  const { data, privacyZones, addZone, t } = useApp();
+  const { data, fileName, privacyZones, addZone, t } = useApp();
+  const isSample = fileName === SAMPLE_FILE_NAME;
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [drawing, setDrawing] = useState(false);
@@ -481,7 +484,7 @@ function ZoneMap() {
 
     const map = new maplibregl.Map({
       container: el,
-      style: MAP_STYLE_DARK,
+      style: isSample ? OFFLINE_MAP_THEME.style : MAP_STYLE_DARK,
       center: [data.points[0]?.lng ?? 0, data.points[0]?.lat ?? 20],
       zoom: 8,
       boxZoom: false,
@@ -558,7 +561,7 @@ function ZoneMap() {
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data != null]);
+  }, [data != null, isSample]);
 
   // reflect zones on the map
   useEffect(() => {

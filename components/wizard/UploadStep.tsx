@@ -19,7 +19,6 @@ import {
 import { parseTimelineFiles } from "@/lib/parse";
 import { collectDroppedFiles } from "@/lib/parse/dropped";
 import { formatDistance } from "@/lib/geo";
-import { generateSampleJourney, SAMPLE_NAME } from "@/lib/sample";
 import { useApp } from "@/lib/store";
 
 // Kept module-local so toggling "include raw records" can re-parse without
@@ -29,7 +28,7 @@ let lastFiles: File[] | null = null;
 const MAX_TOTAL_BYTES = 1200 * 1024 * 1024;
 
 export function UploadStep() {
-  const { t, lang, data, setData, parseOptions, setParseOptions, setJourneyName } = useApp();
+  const { t, lang, data, setData, parseOptions, setParseOptions, loadSamplePreview } = useApp();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -88,8 +87,8 @@ export function UploadStep() {
   };
 
   const loadSample = () => {
-    setJourneyName(SAMPLE_NAME);
-    setData(generateSampleJourney(), "sample-journey");
+    lastFiles = null;
+    loadSamplePreview();
   };
 
   const summary = data?.summary;

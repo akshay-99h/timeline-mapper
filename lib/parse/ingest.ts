@@ -97,7 +97,7 @@ function ingestText(name: string, text: string, options: Partial<ParseOptions>, 
     if (lower.endsWith(".gpx") || text.slice(0, 512).includes("<gpx")) {
       const pts = parseGpx(text);
       if (pts.length > 0) {
-        merged.points.push(...pts);
+        for (const point of pts) merged.points.push(point);
         merged.total += pts.length;
         merged.formats.add("gpx");
         merged.recognizedSources++;
@@ -107,7 +107,7 @@ function ingestText(name: string, text: string, options: Partial<ParseOptions>, 
     if (lower.endsWith(".kml") || text.slice(0, 512).includes("<kml")) {
       const pts = parseKml(text);
       if (pts.length > 0) {
-        merged.points.push(...pts);
+        for (const point of pts) merged.points.push(point);
         merged.total += pts.length;
         merged.formats.add("kml");
         merged.recognizedSources++;
@@ -116,7 +116,7 @@ function ingestText(name: string, text: string, options: Partial<ParseOptions>, 
     }
     const json = JSON.parse(text);
     const c = collectTimeline(json, options);
-    merged.points.push(...c.points);
+    for (const point of c.points) merged.points.push(point);
     merged.total += c.total;
     merged.droppedInaccurate += c.droppedInaccurate;
     merged.hasRawRecords = merged.hasRawRecords || c.hasRawRecords;

@@ -17,10 +17,11 @@ export default function PrivacyPage() {
         <p>{t("privacyBody3")}</p>
       </div>
       <div className="panel mt-8 p-6">
-        <h2 className="text-[14px] font-semibold">Network requests made by this app</h2>
+        <h2 className="text-[14px] font-semibold">Basemap providers</h2>
         <ul className="mt-3 space-y-2 font-mono text-[12px] text-dim">
-          <li>basemaps.cartocdn.com (map style + vector tiles)</li>
-          <li>fonts (bundled locally, no request)</li>
+          <li>CARTO and OpenStreetMap data (standard themes)</li>
+          <li>Esri World Imagery (Satellite)</li>
+          <li>OpenTopoMap (Terrain)</li>
         </ul>
       </div>
     </div>

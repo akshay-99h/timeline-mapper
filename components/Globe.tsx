@@ -19,7 +19,7 @@ function isDarkTheme(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-export function Globe() {
+export function Globe({ night = false }: { night?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -28,13 +28,13 @@ export function Globe() {
     if (!container) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let dark = isDarkTheme();
+    let dark = night || isDarkTheme();
 
     const map = new maplibregl.Map({
       container,
       style: dark ? GLOBE_DARK : GLOBE_LIGHT,
       center: [77, 22],
-      zoom: 1.6,
+      zoom: night ? 2.05 : 1.6,
       interactive: false,
       attributionControl: false,
       fadeDuration: 0,
@@ -57,8 +57,8 @@ export function Globe() {
       // planet against the page. In dark-matter, water is the light tone.
       try {
         if (dark) {
-          map.setPaintProperty("background", "background-color", "#101017");
-          map.setPaintProperty("water", "fill-color", "#252e3a");
+          map.setPaintProperty("background", "background-color", night ? "#20307e" : "#101017");
+          map.setPaintProperty("water", "fill-color", night ? "#0f1a55" : "#252e3a");
         }
       } catch {
         // layer ids vary between styles; the defaults are fine
@@ -77,14 +77,14 @@ export function Globe() {
         id: "sample-trail-glow",
         type: "line",
         source: "sample-trail",
-        paint: { "line-color": "#ff4269", "line-width": 7, "line-opacity": 0.18, "line-blur": 4 },
+        paint: { "line-color": "#ff4269", "line-width": night ? 20 : 7, "line-opacity": night ? 0.4 : 0.18, "line-blur": night ? 12 : 4 },
         layout: { "line-cap": "round", "line-join": "round" },
       });
       map.addLayer({
         id: "sample-trail-core",
         type: "line",
         source: "sample-trail",
-        paint: { "line-color": "#ff5d7d", "line-width": 1.8, "line-opacity": 0.9 },
+        paint: { "line-color": night ? "#ff8f9f" : "#ff5d7d", "line-width": night ? 4 : 1.8, "line-opacity": night ? 1 : 0.9 },
         layout: { "line-cap": "round", "line-join": "round" },
       });
 
@@ -94,7 +94,7 @@ export function Globe() {
 
     // follow theme switches live
     const mo = new MutationObserver(() => {
-      const next = isDarkTheme();
+      const next = night || isDarkTheme();
       if (next !== dark) {
         dark = next;
         map.setStyle(dark ? GLOBE_DARK : GLOBE_LIGHT);
@@ -123,7 +123,7 @@ export function Globe() {
       mo.disconnect();
       map.remove();
     };
-  }, []);
+  }, [night]);
 
   return (
     <div className="globe-vignette absolute inset-0 overflow-hidden" aria-hidden="true">

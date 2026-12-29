@@ -13,6 +13,8 @@ import type {
   PrivacyZone,
 } from "./types";
 import { DEFAULT_PARSE_OPTIONS } from "./parse/parser";
+import { OFFLINE_MAP_THEME } from "./mapstyle";
+import { generateSampleJourney, SAMPLE_FILE_NAME, SAMPLE_NAME } from "./sample";
 
 export type Theme = "system" | "dark" | "light";
 export type WizardStep = 0 | 1 | 2 | 3;
@@ -71,6 +73,7 @@ interface AppState extends PersistedSettings {
   setSettings: (patch: Partial<PersistedSettings>) => void;
   setStep: (s: WizardStep) => void;
   setData: (r: ParseResult | null, fileName: string | null) => void;
+  loadSamplePreview: () => void;
   setParseOptions: (o: Partial<ParseOptions>) => void;
   setRange: (start: number, end: number) => void;
   setJourneyName: (n: string) => void;
@@ -134,6 +137,18 @@ export const useApp = create<AppState>((set, get) => ({
     }
   },
 
+  loadSamplePreview: () => {
+    const data = generateSampleJourney();
+    set({
+      data,
+      fileName: SAMPLE_FILE_NAME,
+      journeyName: SAMPLE_NAME,
+      rangeStart: data.summary.start,
+      rangeEnd: data.summary.end,
+      step: 2,
+    });
+  },
+
   setParseOptions: (o) => set({ parseOptions: { ...get().parseOptions, ...o } }),
   setRange: (rangeStart, rangeEnd) => set({ rangeStart, rangeEnd }),
   setJourneyName: (journeyName) => {
@@ -163,7 +178,7 @@ export const useApp = create<AppState>((set, get) => ({
       camera: s.camera,
       compression: s.compression,
       formatId: s.formatId,
-      mapThemeId: s.mapThemeId,
+      mapThemeId: s.fileName === SAMPLE_FILE_NAME ? OFFLINE_MAP_THEME.id : s.mapThemeId,
       trailId: s.trailId,
       showStopDates: s.showStopDates,
       privacyZones: s.privacyZones,

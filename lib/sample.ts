@@ -51,6 +51,7 @@ function mulberry32(seed: number) {
   };
 }
 
+export const SAMPLE_FILE_NAME = "sample-journey";
 export const SAMPLE_NAME = "A year from Greater Noida";
 const SAMPLE_YEAR = 2026;
 

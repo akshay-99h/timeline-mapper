@@ -60,22 +60,23 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-4 sm:px-8">
+      <header className={`fixed inset-x-0 top-0 z-50 ${pathname === "/" ? "night-tones" : ""}`}>
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-2 px-4 sm:px-8">
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-full border border-line bg-[var(--scrim)] py-2 pl-3 pr-4 backdrop-blur-xl transition-colors hover:border-line-strong"
+            aria-label="Roamline"
+            className="flex size-10 shrink-0 items-center justify-center gap-2.5 rounded-full border border-line bg-[var(--scrim)] backdrop-blur-xl transition-colors hover:border-line-strong min-[400px]:size-auto min-[400px]:py-2 min-[400px]:pl-3 min-[400px]:pr-4"
           >
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-60 [animation:pulse-dot_2.4s_ease-in-out_infinite]" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
             </span>
-            <span className="text-[15px] font-semibold tracking-tight">Roamline</span>
+            <span className="hidden text-[15px] font-semibold tracking-tight min-[400px]:inline">Roamline</span>
           </Link>
 
           <nav
             aria-label="Main"
-            className="flex items-center gap-1 rounded-full border border-line bg-[var(--scrim)] p-1.5 backdrop-blur-xl"
+            className="flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-[var(--scrim)] p-1 backdrop-blur-xl sm:gap-1 sm:p-1.5"
           >
             {links.map(({ href, label, icon: Icon }) => {
               const active = pathname === href;
@@ -84,7 +85,8 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                  aria-label={label}
+                  className={`flex size-10 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium transition-colors sm:size-auto sm:px-3 sm:py-1.5 ${
                     active
                       ? "bg-accent text-white"
                       : "text-dim hover:bg-sunken hover:text-ink"
@@ -99,7 +101,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
               type="button"
               aria-label={t("theme")}
               onClick={() => setSettings({ theme: isDarkNow() ? "light" : "dark" })}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-dim transition-colors hover:bg-sunken hover:text-ink"
+              className="flex size-10 items-center justify-center rounded-full text-dim transition-colors hover:bg-sunken hover:text-ink sm:size-8"
             >
               <ThemeIcon />
             </button>
@@ -136,7 +138,8 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
         </AnimatePresence>
       </div>
 
-      {hydrated && !onboarded && <PrivacyNotice />}
+      {/* The landing page already states this; ask once people reach the app itself. */}
+      {hydrated && !onboarded && pathname !== "/" && <PrivacyNotice />}
     </>
   );
 }

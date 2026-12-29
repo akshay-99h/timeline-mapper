@@ -26,6 +26,42 @@ function rasterStyle(tiles: string[], attribution: string, maxzoom: number): Sty
   };
 }
 
+export const OFFLINE_MAP_THEME: MapTheme = {
+  id: "offline",
+  labelKey: "styleOffline",
+  attribution: "Offline coordinate grid",
+  dark: true,
+  style: {
+    version: 8,
+    sources: {
+      grid: {
+        type: "geojson",
+        data: {
+          type: "Feature",
+          properties: {},
+          geometry: {
+            type: "MultiLineString",
+            coordinates: [
+              ...Array.from({ length: 35 }, (_, index) => {
+                const lng = (index - 17) * 10;
+                return [[lng, -80], [lng, 80]];
+              }),
+              ...Array.from({ length: 17 }, (_, index) => {
+                const lat = (index - 8) * 10;
+                return [[-179.9, lat], [179.9, lat]];
+              }),
+            ],
+          },
+        },
+      },
+    },
+    layers: [
+      { id: "background", type: "background", paint: { "background-color": "#141d25" } },
+      { id: "grid", source: "grid", type: "line", paint: { "line-color": "#546b7e", "line-opacity": 0.32, "line-width": 1 } },
+    ],
+  },
+};
+
 export const MAP_THEMES: MapTheme[] = [
   {
     id: "midnight",
@@ -77,6 +113,7 @@ export const MAP_THEMES: MapTheme[] = [
 ];
 
 export function mapTheme(id: string): MapTheme {
+  if (id === OFFLINE_MAP_THEME.id) return OFFLINE_MAP_THEME;
   return MAP_THEMES.find((t) => t.id === id) ?? MAP_THEMES[0];
 }
 

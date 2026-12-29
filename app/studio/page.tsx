@@ -13,14 +13,22 @@ import { GenerateStep } from "@/components/wizard/GenerateStep";
 import { useApp, type WizardStep } from "@/lib/store";
 
 export default function StudioPage() {
-  const { step, setStep, data, t } = useApp();
+  const { step, setStep, data, t, loadSamplePreview } = useApp();
   const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("sample")) loadSamplePreview();
+  }, [loadSamplePreview]);
 
   // keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = e.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest("input, textarea, select, button, a, [role='slider']"))
+      ) return;
       if (e.key === " " && step === 2) {
         e.preventDefault();
         window.dispatchEvent(new Event("roamline:toggleplay"));
@@ -44,31 +52,30 @@ export default function StudioPage() {
   ];
 
   return (
-    <div className="mx-auto min-h-[100dvh] max-w-[1400px] px-4 pb-28 pt-24 sm:px-8">
+    <div className="mx-auto min-h-[100dvh] max-w-[1180px] px-4 pb-12 pt-20 sm:px-8 sm:pt-24">
       <Stepper />
-      <div className="mt-10">
-        <AnimatePresence mode="wait">
+      <div className={step === 2 ? "mt-5 sm:mt-7" : "mt-6 sm:mt-9"}>
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={step}
             initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0, y: -10 }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: reduce ? 0 : 0.26, ease: [0.16, 1, 0.3, 1] }}
           >
             {steps[step]}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* floating step navigation */}
       {data && step < 3 && (
-        <div className="fixed inset-x-0 bottom-6 z-40 flex justify-center px-4">
-          <div className="flex items-center gap-2 rounded-full border border-line bg-[var(--scrim)] p-2 shadow-xl backdrop-blur-xl">
+        <nav aria-label={t("studioActions")} className="mt-8 flex justify-center">
+          <div className="flex w-full max-w-xl flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
             {step > 0 && (
               <button
                 type="button"
                 onClick={() => setStep((step - 1) as WizardStep)}
-                className="flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-medium text-dim transition-colors hover:text-ink"
+                className="flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-sm font-medium text-dim transition-colors hover:bg-elev hover:text-ink"
               >
                 <ArrowLeft size={14} />
                 {t("back")}
@@ -77,13 +84,13 @@ export default function StudioPage() {
             <button
               type="button"
               onClick={() => setStep((step + 1) as WizardStep)}
-              className="flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-[13px] font-semibold text-white transition-all hover:brightness-110 active:scale-[0.98]"
+              className="flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--studio-action)] px-5 text-sm font-semibold text-white transition-colors hover:brightness-110"
             >
               {step === 2 ? t("generate") : t("continue")}
               <ArrowRight size={14} weight="bold" />
             </button>
           </div>
-        </div>
+        </nav>
       )}
     </div>
   );

@@ -16,32 +16,39 @@ self.onmessage = async (e: MessageEvent<Msg>) => {
     const scanner = new HealthScanner();
     const decoder = new TextDecoder();
 
+    let stream: ReadableStream<Uint8Array> = file.stream();
+    let size = file.size;
     if (file.name.toLowerCase().endsWith(".zip") || isZip(await file.slice(0, 4).arrayBuffer())) {
       // find export.xml inside the archive
       const buf = await file.arrayBuffer();
       const entries = readZip(buf);
       const entry = entries.find((en) => /(^|\/)export\.xml$/i.test(en.name));
       if (!entry) throw new Error("NO_EXPORT_XML");
-      const bytes = await entry.read();
-      const CHUNK = 8 * 1024 * 1024;
-      for (let i = 0; i < bytes.length; i += CHUNK) {
-        scanner.push(decoder.decode(bytes.subarray(i, i + CHUNK), { stream: true }));
-        post({ progress: i / bytes.length });
-      }
-      scanner.push(decoder.decode());
-    } else {
-      // stream the file directly (never fully in memory)
-      const reader = file.stream().getReader();
-      let done = 0;
+      stream = entry.stream();
+      size = entry.size;
+    }
+
+    const reader = stream.getReader();
+    let done = 0;
+    let lastReport = 0;
+    try {
       for (;;) {
         const { value, done: end } = await reader.read();
         if (end) break;
         done += value.byteLength;
         scanner.push(decoder.decode(value, { stream: true }));
-        post({ progress: done / file.size });
+        if (size > 0 && (done - lastReport >= 8 * 1024 * 1024 || done === size)) {
+          post({ progress: done / size });
+          lastReport = done;
+        }
       }
-      scanner.push(decoder.decode());
+    } catch (err) {
+      await reader.cancel().catch(() => {});
+      throw err;
+    } finally {
+      reader.releaseLock();
     }
+    scanner.push(decoder.decode());
 
     const data = scanner.finish();
     if (!data) throw new Error("NO_HEALTH_DATA");

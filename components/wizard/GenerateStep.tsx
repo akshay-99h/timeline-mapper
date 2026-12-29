@@ -3,7 +3,7 @@
 // Step 4: render the video, then play / download / share / save poster.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   DownloadSimple,
   FilmSlate,
@@ -28,6 +28,7 @@ type Phase =
 export function GenerateStep() {
   const app = useApp();
   const { t, lang, data } = app;
+  const reduceMotion = useReducedMotion();
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const abortRef = useRef<AbortController | null>(null);
   const urlRef = useRef<string | null>(null);
@@ -69,7 +70,7 @@ export function GenerateStep() {
         title,
         locale: lang,
         cameraMode: app.camera,
-        mapThemeId: app.mapThemeId,
+        mapThemeId: app.currentConfig().mapThemeId,
         trailId: app.trailId,
         showStopDates: app.showStopDates,
         onProgress: (p) => setPhase({ kind: "working", progress: p }),
@@ -141,7 +142,7 @@ export function GenerateStep() {
       height: 1350, // 4:5, plays nicely with social feeds
       title,
       locale: lang,
-      mapThemeId: app.mapThemeId,
+      mapThemeId: app.currentConfig().mapThemeId,
       trailId: app.trailId,
       showStopDates: app.showStopDates,
       rangeLabel: `${shortDate(config.rangeStart, lang)} – ${shortDate(config.rangeEnd, lang)}`,
@@ -160,11 +161,12 @@ export function GenerateStep() {
   if (phase.kind === "done") {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 14 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 9 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.2 }}
         className="relative mx-auto max-w-2xl text-center"
       >
-        <Confetti />
+        {!reduceMotion && <Confetti />}
         <h2 className="text-2xl font-semibold tracking-tight">{t("done")}</h2>
         <p className="mt-1 font-mono text-[13px] text-dim">
           {title} · {formatDistance(journey.totalKm, lang)}
@@ -173,8 +175,8 @@ export function GenerateStep() {
           src={phase.url}
           controls
           playsInline
-          autoPlay
-          loop
+          autoPlay={!reduceMotion}
+          loop={!reduceMotion}
           muted
           className="mx-auto mt-6 max-h-[56vh] rounded-2xl border border-line shadow-2xl"
           style={{ aspectRatio: `${format.width} / ${format.height}` }}
@@ -202,19 +204,12 @@ export function GenerateStep() {
     return (
       <div className="mx-auto max-w-md">
         <div className="panel p-8 text-center">
-          <p className="text-lg font-semibold tracking-tight">{t("generating")}</p>
+          <p role="status" className="text-lg font-semibold tracking-tight">{t("generating")}</p>
           <p className="mt-1 font-mono text-[12px] text-faint">
             {format.width}×{format.height} · {Math.round(journey.totalSeconds)}s
           </p>
-          <div className="mt-6 h-2 overflow-hidden rounded-full bg-sunken">
-            <motion.div
-              className="h-full rounded-full bg-accent"
-              initial={false}
-              animate={{ width: `${Math.round(p.fraction * 100)}%` }}
-              transition={{ duration: 0.25, ease: "linear" }}
-            />
-          </div>
-          <p className="mt-3 font-mono text-[12px] text-dim" aria-live="polite">
+          <progress className="studio-render-progress mt-6" aria-label={t("generating")} value={p.fraction} max={1} />
+          <p className="mt-3 font-mono text-[12px] text-dim">
             {Math.round(p.fraction * 100)}% ·{" "}
             {p.etaSeconds != null ? t("eta", { s: Math.max(1, Math.round(p.etaSeconds)) }) : t("calibrating")}
           </p>

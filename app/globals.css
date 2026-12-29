@@ -14,6 +14,7 @@
   --text-dim: #5b5b66;
   --text-faint: #8f8f9a;
   --accent: #e63757;
+  --studio-action: #b82448;
   --accent-soft: rgba(230, 55, 87, 0.1);
   --accent-glow: rgba(230, 55, 87, 0.35);
   --success: #1a9e6c;
@@ -31,6 +32,7 @@
   --text-dim: #a3a3b2;
   --text-faint: #6b6b7a;
   --accent: #ff4269;
+  --studio-action: #bc2850;
   --accent-soft: rgba(255, 66, 105, 0.12);
   --accent-glow: rgba(255, 66, 105, 0.4);
   --success: #2ecf90;
@@ -49,6 +51,7 @@
     --text-dim: #a3a3b2;
     --text-faint: #6b6b7a;
     --accent: #ff4269;
+    --studio-action: #bc2850;
     --accent-soft: rgba(255, 66, 105, 0.12);
     --accent-glow: rgba(255, 66, 105, 0.4);
     --success: #2ecf90;
@@ -78,6 +81,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -205,6 +209,27 @@ body {
 .btn-secondary:hover { background: var(--bg-elev); }
 .btn-secondary:active { transform: scale(0.98); }
 
+.studio-scrubber {
+  accent-color: var(--studio-action);
+}
+.studio-render-progress {
+  width: 100%;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  accent-color: var(--studio-action);
+  background: var(--bg-sunken);
+}
+.studio-render-progress::-webkit-progress-bar { background: var(--bg-sunken); }
+.studio-render-progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--studio-action);
+}
+.studio-render-progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--studio-action);
+}
+
 /* theme-gated visibility (used by the theme toggle icon) */
 .show-dark { display: none; }
 :root[data-theme="dark"] .show-dark { display: block; }
@@ -242,5 +267,33 @@ body {
   *, *::before, *::after {
     animation-duration: 0.001s !important;
     transition-duration: 0.001s !important;
+  }
+}
+
+/* The landing hero is always night, so the journey glows in either theme. */
+.night-sky, .night-tones {
+  --bg: #070b2b;
+  --bg-sunken: #1b2566;
+  --border: rgba(222, 228, 255, 0.2);
+  --bg-elev: #141c52;
+  --border-strong: rgba(222, 228, 255, 0.42);
+  --text: #ffffff;
+  --text-dim: #cdd5ff;
+  --accent: #e8305a;
+  --accent-glow: rgba(232, 48, 90, 0.45);
+  --success: #63e3b0;
+  --scrim: rgba(7, 11, 43, 0.82);
+  color: var(--text);
+}
+.night-sky { background: var(--bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise { animation: hero-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  @keyframes hero-rise { from { opacity: 0; transform: translateY(22px); } }
+}
+@media (min-width: 768px) {
+  .night-sky .globe-vignette::after {
+    background:
+      linear-gradient(90deg, var(--bg) 8%, transparent 52%),
+      linear-gradient(0deg, var(--bg) 0%, transparent 18%);
   }
 }
